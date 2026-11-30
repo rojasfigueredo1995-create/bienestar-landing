@@ -1975,7 +1975,7 @@ function viewProduct(app,id){
 /* Videos propios de cada producto. Se muestran solos cuando existen los archivos
    {id}-v1.mp4, {id}-v2.mp4 … (hasta 6) en la misma carpeta que las fotos. Sin archivos, la sección no aparece. */
 function videoRail(app,p){
-  const i=ilSec(app,"En video","Mirá el producto en video",null); const s=i.closest("section"); s.classList.add("vsec");
+  const i=ilSec(app,"En video","Mirá cómo se usa",null); const s=i.closest("section"); s.classList.add("vsec");
   const r=el("div","vrail"); i.append(r); const hint=el("p","vhint","Tocá un video para verlo. Deslizá para ver más."); i.append(hint);
   let n=0; const here=()=>location.hash==="#p-"+p.id&&s.isConnected;
   const add=()=>{ if(n>=6||!here()) return; const k=++n;
