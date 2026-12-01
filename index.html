@@ -1877,7 +1877,7 @@ function packDetail(p,n){
 }
 /* Bloques de confianza: título, hook, subtítulo, texto y recién después la imagen real del producto.
    Las imágenes son {id}-s{n}.jpg; si el bloque es video, {id}-s{n}.mp4 con su portada {id}-s{n}p.jpg. */
-const STORY={};
+const STORY={"deos": [{"k": "La cápsula", "h": "Una cápsula chica, una vez al día", "p": "Se toma a la mañana, con un vaso de agua. No se aplica sobre la piel: es un suplemento para sumar a tu higiene y a tu desodorante de siempre.", "a": "Una mano sostiene una cápsula de DEOS"}, {"k": "Qué tiene", "h": "Tres ingredientes, a la vista en la etiqueta", "p": "Clorofilina, hoja de perejil y hoja de menta, en una cápsula vegana de celulosa. La fórmula es corta y está completa en la etiqueta del frasco.", "a": "Hojas de perejil junto a cápsulas de DEOS, una de ellas abierta"}, {"k": "El frasco", "h": "30 cápsulas: un frasco alcanza para un mes", "p": "Llega en su envase original, cerrado. Guardalo en un lugar fresco y seco, con la tapa bien puesta.", "a": "Frasco de DEOS de 30 cápsulas"}]};
 function storyBlocks(app,p){ const L=STORY[p.id]; if(!L) return;
   L.forEach((b,n)=>{ const i=ilSec(app,b.k,b.h,null); i.closest("section").classList.add("story");
     if(b.s) i.append(el("p","stsub",b.s)); i.append(el("p","stp",b.p));
