@@ -1977,17 +1977,17 @@ function viewProduct(app,id){
 function videoRail(app,p){
   const i=ilSec(app,"En video","Mirá cómo se usa",null); const s=i.closest("section"); s.classList.add("vsec");
   const r=el("div","vrail"); i.append(r); const hint=el("p","vhint","Tocá un video para verlo. Deslizá para ver más."); i.append(hint);
-  let n=0; const here=()=>location.hash==="#p-"+p.id&&s.isConnected;
+  let n=0, miss=0; const here=()=>location.hash==="#p-"+p.id&&s.isConnected;
   const add=()=>{ if(n>=6||!here()) return; const k=++n;
     const v=document.createElement("video"); v.setAttribute("playsinline",""); v.playsInline=true; v.preload="metadata"; v.setAttribute("aria-label","Video "+k+": "+(p.short||p.name));
-    v.addEventListener("error",()=>{ v.removeAttribute("src"); },{once:true});
+    v.addEventListener("error",()=>{ v.removeAttribute("src"); if(++miss<3) add(); },{once:true});
     v.addEventListener("loadedmetadata",()=>{ if(!here()) return; const c=el("div","vcard"); const b=el("button","vplay"); b.type="button"; b.setAttribute("aria-label","Reproducir video "+k);
       b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="#0E3B36" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
       b.addEventListener("click",()=>{ v.controls=true; v.play().catch(()=>{}); });
       v.addEventListener("play",()=>{ c.classList.add("playing"); r.querySelectorAll("video").forEach(o=>{ if(o!==v) o.pause(); }); });
       v.addEventListener("ended",()=>{ c.classList.remove("playing"); v.controls=false; });
       c.append(v,b); r.append(c); s.classList.add("on"); hint.hidden=r.children.length<2; add(); },{once:true});
-    v.src=p.id+"-v"+k+".mp4#t=0.1"; };
+    v.src=p.id+"-v"+k+".mp4?r=4#t=0.1"; };
   setTimeout(add,900);
 }
 /* Bloque educativo: explica el problema en palabras simples y habla de apariencia, no de diagnósticos.
