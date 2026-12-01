@@ -1624,8 +1624,8 @@ function sceneImage(k,type,W,H){ W=W||1000; H=H||1000; const ids=Array.isArray(k
       x.fillStyle=dark?"#B4D5C8":"#EEF6F2"; x.beginPath(); x.ellipse(cx0,top,rx,ry,0,0,Math.PI*2); x.fill();
       const h=fitH(im,W*0.46,H*(dark?0.48:0.58)); put(im,cx0,top+ry*0.25,h);
       if(type==="hero"){ x.fillStyle="#136F63"; x.font=F(600,Math.round(W*0.019)); x.fillText("BIENESTAR PY",W*0.07,H*0.066); }
-    } else if(type==="alt"&&ALT[ids[0]]){
-      const A=ALT[ids[0]]; const src=await loadImg(A.s+".jpg"); const [sx,sy,sw,sh]=A.c||[0,0,src.width,src.height];
+    } else if(/^alt\d*$/.test(type)&&ALT[ids[0]]){
+      const A=ALT[ids[0]]; const src=await loadImg((type==="alt"?A.s:(A.m||[])[+type.slice(3)-2])+".jpg"); const [sx,sy,sw,sh]=(type==="alt"&&A.c)||[0,0,src.width,src.height];
       const sc=Math.min(W/sw,H/sh); const dw=sw*sc, dh=sh*sc;
       x.save(); x.globalCompositeOperation="multiply"; x.drawImage(src,sx,sy,sw,sh,(W-dw)/2,(H-dh)/2,dw,dh); x.restore();
     } else if(type==="hero"||type==="dark"||type==="group"){
@@ -1652,8 +1652,8 @@ function sceneImage(k,type,W,H){ W=W||1000; H=H||1000; const ids=Array.isArray(k
 const _io=("IntersectionObserver" in window)?new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ _io.unobserve(e.target); const f=e.target._gen; e.target._gen=null; if(f) f(); } }); },{rootMargin:"500px 300px"}):null;
 function sceneInto(im,k,type,W,H,eager){ const gen=()=>sceneImage(k,type,W,H).then(u=>{ im.src=u; }).catch(()=>{}); if(eager||!_io) gen(); else { _io.unobserve(im); im._gen=gen; _io.observe(im); } return im; }
 function sceneImg(k,type,W,H,alt){ const im=el("img"); im.alt=alt||""; return sceneInto(im,k,type,W,H); }
-const ALT={uro:{s:"uro-0"},deos:{s:"deos-0"},crema:{s:"crema-1"},magnesio:{s:"magnesio-1"}};
-const galleryFor=id=>["hero",...(ALT[id]?["alt"]:[]),"age","ben","use","ship"];
+const ALT={uro:{s:"uro-0"},deos:{s:"deos-0",m:["deos-s3","deos-s1"]},crema:{s:"crema-1"},magnesio:{s:"magnesio-1"}};
+const galleryFor=id=>["hero",...(ALT[id]?["alt",...(ALT[id].m||[]).map((_,i)=>"alt"+(i+2))]:[]),"age","ben","use","ship"];
 const CATPROD={intima:"uro",frescura:"deos",minerales:"magnesio"};
 
 /* ángulos de venta por producto */
