@@ -520,6 +520,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .rl .rdemo{background:#0E3B36;color:#fff;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.08em;padding:3px 10px}
 .rltab{position:fixed;left:0;top:46%;z-index:40;display:flex;align-items:center;gap:6px;background:#0E3B36;color:#fff;border:0;border-radius:0 14px 14px 0;padding:10px 12px 10px 10px;font-size:12.5px;font-weight:600;letter-spacing:.04em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:44vw}
 .rltab svg{flex:none}
+/* pestaña de la ruleta con la invitación "Obtené hasta 50% de descuento": mismos colores de la tienda (negro y blanco) */
+.rltab.promo{max-width:60vw;padding:9px 14px 9px 10px;letter-spacing:0;gap:8px}
+.rltab .rlt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;font-size:12px;font-weight:400;text-align:left}
+.rltab .rlt b{font-size:13.5px;font-weight:700;white-space:nowrap}
 .rlrow{display:flex;gap:8px;align-items:center;background:#EEF6F2;border-radius:12px;padding:10px 12px;font-size:14px;color:#0E3B36;letter-spacing:.2px}
 @media (prefers-reduced-motion:reduce){.rl{animation:none}.rlw{transition:none}}
 
@@ -1316,7 +1320,7 @@ function tdThanksExtra(w){
   const wa=tdWa();
   if(wa){ const num=wa;
     const ids=[last.orderId].concat(ex.map(x=>x.orderId)).filter(Boolean).map(n=>"#"+n).join(" y ");
-    const msg=["*BEAUTY CLEAN · Confirmación de pedido*","","Pedido N.º: *"+ids+"*","Total: *"+gs(last.total||0)+"*","Forma de pago: "+(thanksPaid()?"pagado":"pago al recibir"),"Nombre: "+(last.name||""),last.tel?"WhatsApp: "+last.tel:null,"","Solicito la confirmación de mi pedido. Quedo atenta a la entrega."].filter(x=>x!==null).join("\n");
+    const msg=["*BIENESTAR PY · Confirmación de pedido*","","Pedido N.º: *"+ids+"*","Total: *"+gs(last.total||0)+"*","Forma de pago: "+(thanksPaid()?"pagado":"pago al recibir"),"Nombre: "+(last.name||""),last.tel?"WhatsApp: "+last.tel:null,"","Solicito la confirmación de mi pedido. Quedo a la espera de la entrega."].filter(x=>x!==null).join("\n");
     const a=el("a","tbtn sec","Recibir la confirmación por WhatsApp"); a.href="https://wa.me/"+num+"?text="+encodeURIComponent(msg); a.target="_blank"; a.rel="noopener"; a.dataset.k="wa"; w.append(a); }
 }
 /* Oferta para sumar un producto después de comprar: crea un segundo pedido con los mismos datos.
@@ -1443,7 +1447,7 @@ function rlOpen(auto){
     const go2=el("button","rgo",s.used||s.expired?"SEGUIR MIRANDO":"USAR MI PREMIO AHORA"); go2.type="button"; go2.addEventListener("click",()=>{ rlClose(); if(!s.used&&!s.expired&&!/^#(p-|checkout)/.test(location.hash)){ if(cart.length) openCart(); else go("productos"); } }); body.append(go2);
     /* opcional: guardar el premio en su WhatsApp. Ella envía el mensaje ya escrito y queda en el chat con la tienda */
     if(WA_NUM&&!s.used&&!s.expired){ const w=el("a","rwa"); w.innerHTML=WAICO; w.append(document.createTextNode("Guardar mi premio en WhatsApp"));
-      w.href="https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(["*BEAUTY CLEAN · Registro de premio*","","Premio: *"+s.t+"*","Detalle: "+s.d+".",s.pin?"Código de premio: *"+s.pin+"*":null,"Válido hasta: "+rlFecha(s.exp)+".",s.tel?"WhatsApp registrado: "+s.tel:null,"","Solicito el registro de mi premio para utilizarlo en mi compra."].filter(x=>x!==null).join("\n")); w.target="_blank"; w.rel="noopener"; body.append(w); }
+      w.href="https://wa.me/"+WA_NUM+"?text="+encodeURIComponent(["*BIENESTAR PY · Registro de premio*","","Premio: *"+s.t+"*","Detalle: "+s.d+".",s.pin?"Código de premio: *"+s.pin+"*":null,"Válido hasta: "+rlFecha(s.exp)+".",s.tel?"WhatsApp registrado: "+s.tel:null,"","Solicito el registro de mi premio para utilizarlo en mi compra."].filter(x=>x!==null).join("\n")); w.target="_blank"; w.rel="noopener"; body.append(w); }
     if(RL_DEMO){ const again=el("button","rno","Girar de nuevo (solo en modo prueba)"); again.type="button"; again.addEventListener("click",()=>{ showForm(); }); body.append(again); }
     body.append(bases()); try{ go2.focus({preventScroll:true}); }catch(e){} };
   const spin=async(tel,btn,fail)=>{ let r=rlRoll(SL), srv=null; btn.disabled=true;
