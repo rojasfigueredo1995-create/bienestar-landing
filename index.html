@@ -935,6 +935,10 @@ footer .flinks a{color:#fff;font-size:14px;text-decoration:underline}
 .batag.l{left:12px}.batag.r{right:12px}
 .ba figcaption{margin-top:8px;color:#3F5F58;font-size:14px}
 
+/* pestaña de la ruleta con la invitación "Obtené hasta 50% de descuento" */
+.rltab.promo{max-width:60vw;padding:9px 14px 9px 10px;letter-spacing:0;gap:8px}
+.rltab .rlt{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;font-size:12px;font-weight:500;text-align:left}
+.rltab .rlt b{font-size:13.5px;font-weight:700;color:#F2C14E;white-space:nowrap}
 /* ---------- Bienestar Py: logo, títulos y botón principal ---------- */
 @font-face{font-family:"DM Serif Display";src:url(dm-serif-display.woff2) format("woff2");font-weight:400;font-display:swap}
 .logo{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:-.2px;display:inline-flex;align-items:center;gap:7px}
@@ -1480,7 +1484,12 @@ function rlTab(){
   let t=document.getElementById("rlTab"); const act=RULETA.on||RL_DEMO, h=location.hash||"#inicio", hide=!act||/^#(checkout|gracias)/.test(h), s=RL_DEMO?null:rlGet();
   if(hide||(s&&(s.used||s.expired))){ if(t) t.remove(); return; }
   if(!t){ t=el("button","rltab"); t.id="rlTab"; t.type="button"; t.addEventListener("click",()=>rlOpen(false)); document.body.append(t); }
-  t.innerHTML=GIFTICO; t.append(document.createTextNode(s?s.t:"RULETA")); t.setAttribute("aria-label",s?"Ver mi premio: "+s.t:"Abrir la ruleta de premios");
+  /* Sin premio todavía: la pestaña invita con el descuento más alto que de verdad está en la ruleta (sale de la lista de premios). */
+  const mx=Math.max(0,...((RULETA.prizes||[]).map(p=>+((/^(\d+)\s*%/.exec(p.t||"")||[])[1]||0))));
+  t.innerHTML=GIFTICO; t.classList.toggle("promo",!s&&mx>0);
+  if(s||!mx) t.append(document.createTextNode(s?s.t:"RULETA"));
+  else { const w=el("span","rlt"); w.append(document.createTextNode("Obtené hasta"), el("b",null,mx+"% de descuento")); t.append(w); }
+  t.setAttribute("aria-label",s?"Ver mi premio: "+s.t:(mx?"Girar la ruleta: premios de hasta "+mx+"% de descuento":"Abrir la ruleta de premios"));
 }
 /* Cuándo se abre sola: nunca apenas entra. Recién cuando ya abrió 2 productos, o cuando leyó hasta la mitad de la página de un producto. */
 function rlViews(){ const h=location.hash||""; try{ const a=JSON.parse(sessionStorage.getItem("bn.rlv")||"[]"); if(/^#p-/.test(h)&&!a.includes(h)){ a.push(h); sessionStorage.setItem("bn.rlv",JSON.stringify(a)); } return a.length; }catch(e){ return /^#p-/.test(h)?1:0; } }
