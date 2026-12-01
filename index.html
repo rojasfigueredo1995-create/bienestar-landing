@@ -1008,15 +1008,20 @@ function quitarProductos(ids){
   for(const id of S){ const i=P.findIndex(p=>p.id===id); if(i>=0) P.splice(i,1); delete byId[id]; }
   for(let i=BEST.length-1;i>=0;i--) if(S.has(BEST[i])) BEST.splice(i,1);
   Object.values(RUT).forEach(r=>{ if(r.comp) r.comp=r.comp.filter(c=>!S.has(c)); });
-  RUTINAS.forEach(r=>{ r.ids=r.ids.filter(c=>!S.has(c)); });
+  for(let i=RUTINAS.length-1;i>=0;i--) if(RUTINAS[i].ids.some(c=>S.has(c))) RUTINAS.splice(i,1);
+  Object.keys(HOMEIMG).forEach(k=>{ const m=/^([a-z]+)-\d+\.jpg$/.exec(HOMEIMG[k]); if(m&&S.has(m[1])&&P.length) HOMEIMG[k]=(byId.crema?"crema":P[0].id)+"-0.jpg"; });
   return S.size;
 }
+const enVenta=id=>!!byId[id];
+const vivos=ids=>{ const v=ids.filter(enVenta); return v.length?v:[P[0].id]; };
+const catProd=c=>enVenta(CATPROD[c])?CATPROD[c]:((P.find(p=>p.cat===c)||P[0]).id);
+const catsOn=()=>CATS.filter(c=>P.some(p=>p.cat===c.id));
 quitarProductos(SIN_STOCK);
 
 /* Packs: URO y DEOS con los precios de la tienda actual (239.000 y 359.000, con regalo); el resto, 2 u. 30% menos y 3 u. 35% menos. */
 const TIERS={uro:{2:239000,3:359000},deos:{2:239000,3:359000}};
 const GIFTS={uro:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de DEOS",id:"deos"}},deos:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de URO",id:"uro"}}};
-const giftOf=(id,n)=>(GIFTS[id]&&GIFTS[id][n])||null;
+const giftOf=(id,n)=>{ const g=GIFTS[id]&&GIFTS[id][n]; if(!g) return null; if(g.id&&!byId[g.id]){ const f=GIFTS[id][2]; return f&&!f.id?f:null; } return g; };
 const packPriceLocal=(p,n)=>n===1?p.price:(TIERS[p.id]&&TIERS[p.id][n])||(n===2?Math.round(p.price*2*0.7):Math.round(p.price*3*0.65));
 const offPct=(p,n)=>Math.round((1-packPrice(p,n)/(p.price*n))*100);
 const cmpEl=(p,n)=>{ const s=el("s",null,p.cmp>p.price?gs(p.cmp*(n||1)):""); if(!(p.cmp>p.price)) s.hidden=true; return s; };
@@ -1704,10 +1709,10 @@ function viewHome(app){
   const inn=el("div","in gut");
   inn.append(el("p","hk","Suplementos y cuidado personal"));
   inn.append(el("h1",null,"Tu bienestar empieza por dentro"));
-  inn.append(el("p",null,"Probióticos, frescura y cuidado íntimo, explicados paso a paso. Envío gratis a todo Paraguay y pagás al recibir."));
+  inn.append(el("p",null,(enVenta("uro")?"Probióticos, frescura":"Frescura")+" y cuidado íntimo, explicados paso a paso. Envío gratis a todo Paraguay y pagás al recibir."));
   const b=el("button","btn-w","COMPRAR AHORA"); b.type="button"; b.addEventListener("click",()=>go("productos")); inn.append(b);
   const bub=el("div","bubs");
-  CATS.forEach(c=>{ const x=el("button","bub"); x.type="button"; const ci=el("span","ci"); ci.append(sceneImg(CATPROD[c.id],"dark",750,1000)); x.append(ci, el("span",null,c.name)); x.addEventListener("click",()=>{filter=c.id; go("productos");}); bub.append(x); });
+  catsOn().forEach(c=>{ const x=el("button","bub"); x.type="button"; const ci=el("span","ci"); ci.append(sceneImg(catProd(c.id),"dark",750,1000)); x.append(ci, el("span",null,c.name)); x.addEventListener("click",()=>{filter=c.id; go("productos");}); bub.append(x); });
   inn.append(bub);
   hero.append(inn);
   if(canEdit&&assets){ const w=el("div","uphint"); photo(el("div"),"hero","",{noph:true,upTarget:w}); hero.append(w); }
@@ -1721,9 +1726,9 @@ function viewHome(app){
   /* 3. categorías */
   const cs=el("section","sec gut");
   const cr=el("div","rail");
-  CATS.forEach(c=>{ const b=el("button","cat"); b.type="button"; const bg=el("div","bg"); b.append(bg);
+  catsOn().forEach(c=>{ const b=el("button","cat"); b.type="button"; const bg=el("div","bg"); b.append(bg);
     bg.style.background=({intima:"linear-gradient(160deg,#2C6E63,#CFE6DC)",frescura:"linear-gradient(160deg,#1F7F86,#CDEBEA)",minerales:"linear-gradient(160deg,#3C6A8A,#D3E3EE)"})[c.id];
-    bg.append(sceneImg(CATPROD[c.id],"dark",750,1000));
+    bg.append(sceneImg(catProd(c.id),"dark",750,1000));
     /* si existe una foto propia cat-{id}.jpg en la carpeta, reemplaza a la imagen armada */
     { const own=new Image(); own.className="own"; own.alt=""; own.onload=()=>{ if(own.naturalWidth>50){ bg.append(own); } }; own.src="cat-"+c.id+".jpg"; }
     b.append(el("h3",null,c.name), el("span","gl","COMPRAR AHORA"));
@@ -1734,16 +1739,17 @@ function viewHome(app){
   /* 3b. por edad: hablarle a cada clienta */
   { const s=el("section","sec gut age"); s.append(el("p","kicker","Pensado para vos"), el("h2",null,"Cada cuerpo pide algo distinto. Elegí por dónde empezar."), el("p","lead2","Te mostramos qué es cada producto, cómo se usa y qué podés esperar. Todo explicado paso a paso, sin palabras difíciles."));
     const g=el("div","agegrid");
-    [["Salud íntima","Cuidado por dentro y por fuera","Un probiótico en cápsulas para acompañar la flora íntima y una crema desodorante para las zonas de roce.",["uro","crema"]],
+    [["Salud íntima","Cuidado por dentro y por fuera","Un probiótico en cápsulas para acompañar la flora íntima y una crema desodorante para las zonas de roce.",["uro","crema"],["Cuidado para las zonas de roce","Una crema desodorante para la entrepierna, debajo del busto y las axilas. Se usa solo por fuera."]],
      ["Frescura","Para sentirte fresca todo el día","Una cápsula a la mañana con clorofilina, perejil y menta, además de tu higiene y tu desodorante de siempre.",["deos","crema"]],
-     ["Minerales","Músculos y energía","Magnesio en ocho formas. Contribuye al funcionamiento normal de los músculos y ayuda a disminuir el cansancio.",["magnesio"]]].forEach(([e,t,d,ids])=>{
+     ["Minerales","Músculos y energía","Magnesio en ocho formas. Contribuye al funcionamiento normal de los músculos y ayuda a disminuir el cansancio.",["magnesio"]]].forEach(([e,t,d,ids,alt])=>{
+      { const v=ids.filter(enVenta); if(!v.length) return; if(v.length<ids.length&&alt){ t=alt[0]; d=alt[1]; } ids=v; }
       const c=el("article","agecard"); c.append(el("span","ae",e), el("h3",null,t), el("p",null,d));
       const ul=el("ul"); ids.forEach(id=>{ const q=byId[id]; if(!q) return; const li=el("li"); const a=el("a",null,q.short); a.href="#p-"+id; li.append(a, el("span",null,gs(q.price))); ul.append(li); }); c.append(ul);
       const b=el("button","btn-o dark","Ver productos"); b.type="button"; b.addEventListener("click",()=>go("p-"+ids[0])); c.append(b); g.append(c); });
     s.append(g); app.append(s); }
 
   /* 4. más vendidos: foto grande + productos + línea de avance */
-  app.append(lpSlider("Cápsulas de todos los días",BEST,["uro","deos"],"Cuidado diario, por dentro"));
+  app.append(lpSlider("Cápsulas de todos los días",BEST,vivos(["uro","deos"]),"Cuidado diario, por dentro"));
 
   /* 5. marquee */
   const mq=el("div","bigmq"); const tr=el("div","tr");
@@ -1751,13 +1757,13 @@ function viewHome(app){
   mq.append(tr); app.append(mq);
 
   /* 6. banner 1 */
-  app.append(heroBanner("banner1","Tu bienestar, todos los días","Porque cuando te sentís bien por dentro, todo se hace más fácil.","PROBALO HOY","p-uro",["crema","uro","deos"]));
+  app.append(heroBanner("banner1","Tu bienestar, todos los días","Porque cuando te sentís bien por dentro, todo se hace más fácil.","PROBALO HOY","p-"+vivos(["uro","crema","deos"])[0],vivos(["crema","uro","deos"])));
 
   /* 7. novedades */
-  app.append(lpSlider("Más para tu rutina",NEW,["crema","magnesio"],"Por fuera y con minerales"));
+  app.append(lpSlider("Más para tu rutina",NEW,vivos(["crema","magnesio"]),enVenta("magnesio")?"Por fuera y con minerales":"Cuidado por fuera"));
 
   /* 8. banner 2 */
-  app.append(heroBanner("banner2","Frescura desde adentro","Una cápsula a la mañana, con clorofilina, perejil y menta. Para vos y para tu pareja.","COMPRAR AHORA","p-deos",["magnesio","deos","uro"]));
+  app.append(heroBanner("banner2","Frescura desde adentro","Una cápsula a la mañana, con clorofilina, perejil y menta. Para vos y para tu pareja.","COMPRAR AHORA","p-"+vivos(["deos","crema"])[0],vivos(["magnesio","deos","uro"])));
 
   /* opiniones reales (si hay cargadas) */
   { const o=opinSec(); if(o) app.append(o); }
@@ -1769,7 +1775,7 @@ function viewHome(app){
   const pk=el("section","sec gut"); pk.id="packs"; const pkin=el("div","packsec gut");
   pkin.append(secHead("Cuantas más llevás, más ahorrás"));
   const hp=el("div","howpk");
-  [["1","Llevá 1 y probalo","Un frasco de URO o de DEOS alcanza para un mes."],["2","Llevá 2 y ahorrá","Para dos meses o para compartir. En URO y DEOS, con regalo."],["3","Llevá 3: el mayor ahorro","En URO y DEOS, con un frasco del otro de regalo."]].forEach(([n,t,s])=>{const d=el("div");d.append(el("span","n",n),el("span","t",t),el("p",null,s));hp.append(d);});
+  [["1","Llevá 1 y probalo",enVenta("uro")?"Un frasco de URO o de DEOS alcanza para un mes.":"Con 1 cápsula por día, un frasco de DEOS alcanza para un mes."],["2","Llevá 2 y ahorrá","Para dos meses o para compartir. "+(enVenta("uro")?"En URO y DEOS, con regalo.":"En DEOS, con regalo.")],["3","Llevá 3: el mayor ahorro",enVenta("uro")?"En URO y DEOS, con un frasco del otro de regalo.":"En DEOS, con regalo."]].forEach(([n,t,s])=>{const d=el("div");d.append(el("span","n",n),el("span","t",t),el("p",null,s));hp.append(d);});
   pkin.append(hp); pk.append(pkin); app.append(pk);
 
   const rs=el("section","sec gut"); rs.id="rutinas"; rs.append(secHead("Armá tu rutina según lo que buscás"), el("p","rsub big","Elegí lo que más te interesa y te mostramos qué llevar y cómo se usa cada uno."));
@@ -1799,7 +1805,7 @@ let filter="todos";
 function viewList(app){
   setHeader(true);
   const s=el("section","sec gut"); s.append(secHead("Productos",P.length));
-  const ch=el("div","chips"); [{id:"todos",name:"Todos"},...CATS].forEach(c=>{const b=el("button",null,c.name);b.type="button";b.setAttribute("aria-pressed",String(filter===c.id));b.addEventListener("click",()=>{filter=c.id;route();});ch.append(b);});
+  const ch=el("div","chips"); [{id:"todos",name:"Todos"},...catsOn()].forEach(c=>{const b=el("button",null,c.name);b.type="button";b.setAttribute("aria-pressed",String(filter===c.id));b.addEventListener("click",()=>{filter=c.id;route();});ch.append(b);});
   s.append(ch);
   const g=el("div","grid"); P.filter(p=>filter==="todos"||p.cat===filter).sort((a,b)=>(RANK.indexOf(a.id)+99)%99-(RANK.indexOf(b.id)+99)%99).forEach(p=>g.append(card(p))); s.append(g);
   app.append(s);
@@ -2185,7 +2191,7 @@ function drawCart(){
     const bb=el("button","addbtn light",nn===2?"Cambiar a 2 unidades":"Cambiar a 3 unidades"); bb.type="button"; bb.addEventListener("click",()=>{ul.n=nn; saveCart(); drawCart();}); box.append(bb); body.append(box); }
   const gift=el("div","gift");
   const has3=cart.some(l=>l.n===3);
-  { const gl=cart.map(l=>giftOf(l.id,l.n)).filter(Boolean); gift.append(document.createTextNode(gl.length?"🎁 ¡Listo! Tu pedido incluye de regalo: "+gl.map(g=>g.t).join(" y ")+".":"🎁 Llevando 2 o 3 frascos de URO o de DEOS, tu pedido lleva regalo.")); }
+  { const gl=cart.map(l=>giftOf(l.id,l.n)).filter(Boolean); gift.append(document.createTextNode(gl.length?"🎁 ¡Listo! Tu pedido incluye de regalo: "+gl.map(g=>g.t).join(" y ")+".":"🎁 Llevando 2 o 3 frascos de "+(enVenta("uro")?"URO o de DEOS":"DEOS")+", tu pedido lleva regalo.")); }
   const bar=el("div","bar"); const i=el("i"); i.style.width=(has3?100:Math.min(100,Math.max(...cart.map(l=>l.n))/3*100))+"%"; bar.append(i); gift.append(bar); body.append(gift);
   cart.forEach((l,ix)=>{ const p=byId[l.id]; const r=el("div","li"); const th=el("div","th"); photo(th,"p-"+p.id,"Foto",{noup:true});
     const m=el("div"); m.append(el("b",null,p.short)); m.append(el("span","sb",(l.tone?l.tone+" · ":"")+(l.special!=null?"Precio especial del carrito":(l.n===1?"1 unidad":l.n+" unidades · "+offPct(p,l.n)+"% menos"+(giftOf(l.id,l.n)?" + "+giftOf(l.id,l.n).t+" de regalo":"")))));
