@@ -1974,21 +1974,21 @@ function viewProduct(app,id){
 }
 /* Videos propios de cada producto. Se muestran solos cuando existen los archivos
    {id}-v1.mp4, {id}-v2.mp4 … (hasta 6) en la misma carpeta que las fotos. Sin archivos, la sección no aparece. */
+const VIDS={"uro": 4, "deos": 3, "crema": 6, "magnesio": 2};
 function videoRail(app,p){
-  const i=ilSec(app,"En video","Mirá cómo se usa",null); const s=i.closest("section"); s.classList.add("vsec");
-  const r=el("div","vrail"); i.append(r); const hint=el("p","vhint","Tocá un video para verlo. Deslizá para ver más."); i.append(hint);
-  let n=0, miss=0; const here=()=>location.hash==="#p-"+p.id&&s.isConnected;
-  const add=()=>{ if(n>=6||!here()) return; const k=++n;
-    const v=document.createElement("video"); v.setAttribute("playsinline",""); v.playsInline=true; v.preload="metadata"; v.setAttribute("aria-label","Video "+k+": "+(p.short||p.name));
-    v.addEventListener("error",()=>{ v.removeAttribute("src"); if(++miss<3) add(); },{once:true});
-    v.addEventListener("loadedmetadata",()=>{ if(!here()) return; const c=el("div","vcard"); const b=el("button","vplay"); b.type="button"; b.setAttribute("aria-label","Reproducir video "+k);
-      b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="#0E3B36" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
-      b.addEventListener("click",()=>{ v.controls=true; v.play().catch(()=>{}); });
-      v.addEventListener("play",()=>{ c.classList.add("playing"); r.querySelectorAll("video").forEach(o=>{ if(o!==v) o.pause(); }); });
-      v.addEventListener("ended",()=>{ c.classList.remove("playing"); v.controls=false; });
-      c.append(v,b); r.append(c); s.classList.add("on"); hint.hidden=r.children.length<2; add(); },{once:true});
-    v.src=p.id+"-v"+k+".mp4?r=4#t=0.1"; };
-  setTimeout(add,900);
+  const N=VIDS[p.id]||0; if(!N) return;
+  const i=ilSec(app,"En video","Mirá cómo se usa",null); const s=i.closest("section"); s.classList.add("vsec","on");
+  const r=el("div","vrail"); i.append(r); const hint=el("p","vhint","Tocá un video para verlo. Deslizá para ver más."); hint.hidden=N<2; i.append(hint);
+  for(let k=1;k<=N;k++){
+    const v=document.createElement("video"); v.setAttribute("playsinline",""); v.playsInline=true; v.preload="none"; v.poster=p.id+"-v"+k+".jpg"; v.setAttribute("aria-label","Video "+k+": "+(p.short||p.name));
+    const c=el("div","vcard"); const b=el("button","vplay"); b.type="button"; b.setAttribute("aria-label","Reproducir video "+k);
+    b.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="#111" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
+    b.addEventListener("click",()=>{ v.controls=true; v.play().catch(()=>{}); });
+    v.addEventListener("play",()=>{ c.classList.add("playing"); r.querySelectorAll("video").forEach(o=>{ if(o!==v) o.pause(); }); });
+    v.addEventListener("ended",()=>{ c.classList.remove("playing"); v.controls=false; });
+    v.src=p.id+"-v"+k+".mp4?r=5";
+    c.append(v,b); r.append(c);
+  }
 }
 /* Bloque educativo: explica el problema en palabras simples y habla de apariencia, no de diagnósticos.
    Si existen fotos propias {tema}-e1.jpg … e4.jpg en la carpeta, se muestran arriba de cada tarjeta. */
