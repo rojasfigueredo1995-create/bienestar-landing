@@ -990,6 +990,15 @@ h1,h2{font-family:"DM Serif Display",Georgia,serif!important;font-weight:400!imp
 .ilbuy b,.ilbuy span,.ilsticky b,.ilsticky span,.paybtn.cod b,.paybtn.cod span{color:var(--cta-ink)!important}
 .ilbuy span,.ilsticky span,.paybtn.cod span{opacity:.82}
 .btn-w:hover,.ilbuy:hover,.ilsticky:hover,.paybtn.cod:hover{filter:brightness(.96)}
+
+/* oferta del pedido con clip */
+.bump .bimg.hasv{aspect-ratio:1/1}
+.bump .bimg video{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.bump .bimg .bpk{position:absolute;left:12px;bottom:12px;width:78px;height:78px;border-radius:14px;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.28);object-fit:cover;background:#fff}
+.bump .bimg .bcap{position:absolute;left:102px;right:12px;bottom:12px;color:#fff;font-size:13.5px;font-weight:600;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+.bump .bimg.hasv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.5));pointer-events:none}
+.bump .bimg.hasv .bpk,.bump .bimg.hasv .bcap{z-index:1}
+@media (min-width:700px){.bump .bimg.hasv{aspect-ratio:auto}}
 </style>
 
 <header class="hdr gut" id="hdr">
@@ -2062,7 +2071,8 @@ function rerenderKeep(){ const y=window.scrollY; route(); window.scrollTo(0,y); 
 let bump=false, form={};
 function lineTotal(l){ return l.special!=null? l.special : packPrice(byId[l.id],l.n); }
 function cartTotal(){ return cart.reduce((a,l)=>a+lineTotal(l),0) + (bump&&BUMP.id?BUMP.price:0); }
-const BUMPS={"crema": {"n": "URO Crema íntima · Precio especial en tu pedido", "why": "Desodorante íntimo en crema para las zonas de roce. Va en el mismo paquete."}, "deos": {"n": "DEOS Cápsulas · Precio especial en tu pedido", "why": "Una cápsula a la mañana para sumar frescura desde adentro."}, "uro": {"n": "URO Probióticos · Precio especial en tu pedido", "why": "Probiótico en cápsulas para acompañar la flora íntima."}};
+const BUMPS={"crema": {"n": "URO Crema íntima · Precio especial en tu pedido", "why": "Desodorante íntimo en crema para las zonas de roce."}, "deos": {"n": "DEOS Cápsulas · Precio especial en tu pedido", "why": "Una cápsula a la mañana para sumar frescura desde adentro."}, "uro": {"n": "URO Probióticos · Precio especial en tu pedido", "why": "Probiótico en cápsulas para acompañar la flora íntima."}};
+Object.entries({"crema": {"vid": "bump-crema-v", "cap": "Así se usa: una pequeña cantidad sobre la piel limpia"}, "deos": {"vid": "bump-deos-v", "cap": "Así viene: un frasco, una cápsula a la mañana"}}).forEach(([k,o])=>{ if(BUMPS[k]) Object.assign(BUMPS[k],o); });
 const BUMP_FOR={uro:"crema",deos:"crema",crema:"deos",magnesio:"deos",parches:"deos"};
 /* Una oferta solo se ofrece si su producto sigue a la venta y, con la tienda conectada, si la oferta existe en la tienda. */
 function bumpOk(b){ if(!byId[b]) return false; try{ if(typeof TDS!=="undefined"&&TDS.ready&&!TDS.map["bump-"+b]) return false; }catch(e){} return true; }
@@ -2093,7 +2103,7 @@ function viewCheckout(app){
     /* Oferta del pedido: grande y clara. Los dos precios son reales: lo que sale comprado aparte y lo que sale sumado a este pedido. */
     const bl=el("label","bump"); bl.htmlFor="cBump"; bl.classList.toggle("on",bump);
     bl.append(el("span","bk","OFERTA SOLO EN ESTE PEDIDO"));
-    const th=el("span","bimg"); { const im=el("img"); im.alt=nm; if(typeof sceneInto==="function"&&PACKS.has(bid)) sceneInto(im,bid,"card",0,0,true); else im.src=bid+"-0.jpg"; th.append(im); }
+    const th=el("span","bimg"); { const im=el("img"); im.alt=nm; if(typeof sceneInto==="function"&&PACKS.has(bid)) sceneInto(im,bid,"card",0,0,true); else im.src=bid+"-0.jpg"; const bv=(window.__perf&&window.__perf.l>=2)?null:BUMPS[bid].vid; if(bv){ const v=el("video"); v.muted=true; v.loop=true; v.autoplay=true; v.playsInline=true; ["muted","loop","autoplay","playsinline"].forEach(a=>v.setAttribute(a,"")); v.preload="metadata"; v.poster=bv+".jpg"; v.src=bv+".mp4"; v.setAttribute("aria-label",BUMPS[bid].cap||nm); th.classList.add("hasv"); im.className="bpk"; th.append(v,im); if(BUMPS[bid].cap) th.append(el("span","bcap",BUMPS[bid].cap)); const pl=()=>{ const q=v.play(); if(q&&q.catch) q.catch(()=>{}); }; setTimeout(pl,60); } else th.append(im); }
     if(ahorro>0) th.append(el("span","bsave","Ahorrás "+gs(ahorro)));
     const tx=el("span","btx");
     const t=el("b"); t.append(document.createTextNode("Sumá "+nm+" por solo "), el("strong",null,gs(BUMP.price))); tx.append(t);
