@@ -1066,7 +1066,7 @@ quitarProductos(SIN_STOCK);
 
 /* Packs: URO y DEOS con los precios de la tienda actual (239.000 y 359.000, con regalo); el resto, 2 u. 30% menos y 3 u. 35% menos. */
 const TIERS={uro:{2:239000,3:359000},deos:{2:239000,3:359000},parches:{2:209000,3:299000}};
-const GIFTS={uro:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de DEOS",id:"deos"}},deos:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de URO",id:"uro"}},parches:{3:{t:"2 packs de parches"}}};
+const GIFTS={uro:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de DEOS",id:"deos"}},deos:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de DEOS",id:"deos"}},crema:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de DEOS",id:"deos"}},parches:{3:{t:"2 packs de parches"}}};
 const giftOf=(id,n)=>{ const g=GIFTS[id]&&GIFTS[id][n]; if(!g) return null; if(g.id&&!byId[g.id]){ const f=GIFTS[id][2]; return f&&!f.id?f:null; } return g; };
 const packPriceLocal=(p,n)=>n===1?p.price:(TIERS[p.id]&&TIERS[p.id][n])||(n===2?Math.round(p.price*2*0.7):Math.round(p.price*3*0.65));
 const offPct=(p,n)=>Math.round((1-packPrice(p,n)/(p.price*n))*100);
