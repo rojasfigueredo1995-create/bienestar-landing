@@ -888,6 +888,10 @@ footer .flinks a{color:#fff;font-size:14px;text-decoration:underline}
 .pchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .pchips span{display:inline-flex;align-items:center;border:1px solid #D5E5DD;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;color:#0E3B36;white-space:nowrap}
 .pchips .pr{background:#0E3B36;color:#fff;border-color:#0E3B36;font-variant-numeric:tabular-nums}
+.pchips .vp{display:inline-flex;align-items:center;gap:4px;border:1px solid #0E3B36;background:#EEF6F2;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;color:#0E3B36;white-space:nowrap;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.bundle{scroll-margin-top:96px}
+.agot{margin:0 0 14px;padding:12px 14px;border:1px solid #E7C98B;background:#FFF7E6;border-radius:12px;font-size:15px;line-height:1.45;color:#5A4410}
+.agot b{display:block;color:#3D2E08}
 @media (max-width:860px){.pp{padding-top:18px}}
 .ildel{list-style:none;margin:2px 0;padding:14px;background:#EEF6F2;border-radius:14px;display:flex;flex-direction:column;gap:12px}
 .ildel li{display:flex;gap:10px;align-items:flex-start;line-height:1.4;color:#0E3B36}
@@ -1067,9 +1071,10 @@ const RUTINAS=[{"t": "Cuidado íntimo completo", "i": "Por dentro y por fuera: u
 const SIN_STOCK=new Set([]);
 /* Saca productos de toda la página (catálogo, más pedidos, rutinas, combinaciones). Se usa al cargar con la lista de arriba
    y también cuando la tienda avisa que un producto se quedó sin stock o dejó de estar a la venta. Devuelve cuántos sacó. */
+const GONE={}; let agotAviso="";
 function quitarProductos(ids){
   const S=new Set([...ids].filter(id=>byId[id])); if(!S.size) return 0;
-  for(const id of S){ const i=P.findIndex(p=>p.id===id); if(i>=0) P.splice(i,1); delete byId[id]; }
+  for(const id of S){ const i=P.findIndex(p=>p.id===id); if(i>=0){ GONE[id]=P[i].short||P[i].name; P.splice(i,1); } delete byId[id]; }
   for(let i=BEST.length-1;i>=0;i--) if(S.has(BEST[i])) BEST.splice(i,1);
   Object.values(RUT).forEach(r=>{ if(r.comp) r.comp=r.comp.filter(c=>!S.has(c)); });
   for(let i=RUTINAS.length-1;i>=0;i--) if(RUTINAS[i].ids.some(c=>S.has(c))) RUTINAS.splice(i,1);
@@ -1874,7 +1879,9 @@ function viewHome(app){
 let filter="todos";
 function viewList(app){
   setHeader(true);
-  const s=el("section","sec gut"); s.append(secHead("Productos",P.length));
+  const s=el("section","sec gut");
+  if(agotAviso){ const a=el("p","agot"); a.setAttribute("role","status"); a.append(el("b",null,agotAviso+" está agotado por ahora."), document.createTextNode("Estos son los productos que tenemos disponibles hoy.")); s.append(a); }
+  s.append(secHead("Productos",P.length));
   const ch=el("div","chips"); [{id:"todos",name:"Todos"},...catsOn()].forEach(c=>{const b=el("button",null,c.name);b.type="button";b.setAttribute("aria-pressed",String(filter===c.id));b.addEventListener("click",()=>{filter=c.id;route();});ch.append(b);});
   s.append(ch);
   const g=el("div","grid"); P.filter(p=>filter==="todos"||p.cat===filter).sort((a,b)=>(RANK.indexOf(a.id)+99)%99-(RANK.indexOf(b.id)+99)%99).forEach(p=>g.append(card(p))); s.append(g);
@@ -1965,12 +1972,12 @@ function storyBlocks(app,p){ const L=STORY[p.id]; if(!L) return;
     else { const im=el("img"); im.src=base+".jpg"; im.alt=b.a||""; im.loading="lazy"; im.decoding="async"; im.width=1000; im.height=b.hh||((p.id==="pestanas"&&n===0)?625:1000); im.addEventListener("error",()=>{ f.remove(); },{once:true}); f.append(im); }
     if(b.c) f.append(el("figcaption",null,b.c)); i.append(f); }); }
 function viewProduct(app,id){
-  const p=byId[id]; if(!p){ go("productos"); return; }
+  const p=byId[id]; if(!p){ if(GONE[id]){ agotAviso=GONE[id]; filter="todos"; } go("productos"); return; }
   setHeader(true); document.body.classList.add("on-product");
   const R=RUT[p.id]||{}; const tone=()=>p.tones?p.tones[sel.tone]:null;
   const w=el("section","pp gut");
   const HK=HOOK[p.id]||(CONT[p.id]&&R.para?{h:CONT[p.id].q,s:R.para}:null);
-  if(HK){ const hk=el("div","phook"); hk.append(el("p","h",HK.h), el("p","s",HK.s)); const ch=el("div","pchips"); ch.append(el("span","pr",gs(packPrice(p,1))), el("span",null,"Envío gratis"), el("span",null,"Pagás al recibir")); hk.append(ch); w.append(hk); }
+  if(HK){ const hk=el("div","phook"); hk.append(el("p","h",HK.h), el("p","s",HK.s)); const ch=el("div","pchips"); ch.append(el("span","pr",gs(packPrice(p,1))), el("span",null,"Envío gratis"), el("span",null,"Pagás al recibir")); { const vp=el("button","vp",(giftOf(p.id,2)||giftOf(p.id,3))?"🎁 Ver packs y regalos":"Ver packs y ahorro"); vp.type="button"; vp.addEventListener("click",()=>{ const b=document.querySelector(".bundle"); if(b) try{ b.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){ b.scrollIntoView(); } }); ch.append(vp); } hk.append(ch); w.append(hk); }
   const gal=el("div","pgal"); const main=el("div","main"); gal.append(main); const nImg=IMGN[p.id]||0;
   const usePk=sel.touched&&PACKS.has(p.id); const k0=usePk?-1:0;
   if(PACKS.has(p.id)){ const im=el("img"); im.alt=p.name; if(usePk) packSrc(im,p.id,sel.n); else sceneInto(im,p.id,"hero",0,0,true); main.append(im);
@@ -2330,6 +2337,7 @@ function waSync(){ document.querySelectorAll("a[data-wa]").forEach(a=>{ const bo
 function route(){
   const app=$("app"); app.textContent=""; document.body.classList.remove("on-product"); $("mbar").hidden=true;
   const h=(location.hash||"#inicio").slice(1);
+  if(h!=="productos"&&!h.startsWith("p-")) agotAviso="";
   if(h==="productos") viewList(app);
   else if(h.startsWith("p-")) viewProduct(app,h.slice(2));
   else if(h==="checkout") viewCheckout(app);
