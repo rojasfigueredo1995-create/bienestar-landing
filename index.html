@@ -49,7 +49,7 @@ window.TIENDY_CONFIG = {
   SLUGS: {},
   /* Código fijo de cada producto en Tiendy: se completa cuando la tienda Bienestar esté creada. */
   IDS: { uro:"cmx3oa9rr001xwymypwn13s34", deos:"cmx3oa9se001zwymyktzu97oj", crema:"cmx3oa9u00021wymy9dsg1l7s", magnesio:"cmx3oa9v60023wymy1qaq6mov", parches:"cmx43o7gf00qjwymyfrpcbaq7",
-    "bump-crema":"cmx3oa9vh0025wymy1l5a4z2d", "bump-deos":"cmx3oa9vr0027wymy10ourqde", "bump-uro":"cmx3oa9w50029wymy1w1yew60", "gift-deos":"cmxszm2xo00k9csyqsdyhbh8x", "gift-parches":"cmxszn2k600klcsyqs8kdl0yb" },
+    "bump-crema":"cmx3oa9vh0025wymy1l5a4z2d", "bump-deos":"cmx3oa9vr0027wymy10ourqde", "bump-uro":"cmx3oa9w50029wymy1w1yew60", "gift-deos":"cmxszm2xo00k9csyqsdyhbh8x", "gift-parches":"cmxszn2k600klcsyqs8kdl0yb", "gift-parches-p":"cmxtit6jn000koyxi79crmdgv", "gift-parches-c":"cmxtitx6i000royxi14gtl21m", "gift-deos-c":"cmxtiulhn000voyxi60yrysxn" },
   /* WhatsApp de Bienestar para los botones de la página. Vacío = usa el número cargado en la tienda de Tiendy. */
   WA: "0973424350",
   /* Opiniones: solo capturas reales del WhatsApp de Bienestar. Nunca el número ni el apellido. Vacío = la sección no aparece. */
@@ -1089,7 +1089,7 @@ quitarProductos(SIN_STOCK);
 
 /* Packs: URO y DEOS con los precios de la tienda actual (239.000 y 359.000, con regalo); el resto, 2 u. 30% menos y 3 u. 35% menos. */
 const TIERS={uro:{2:239000,3:359000},deos:{2:239000,3:359000},parches:{2:209000,3:299000}};
-const GIFTS={uro:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de DEOS",id:"deos"}},deos:{2:{t:"1 frasco de DEOS",id:"deos",q:1,td:"gift-deos"},3:{t:"1 frasco de DEOS + 1 pack de parches GLP-1",id:"deos",q:1,id2:"parches",td:"gift-deos",td2:"gift-parches"}},crema:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de DEOS",id:"deos"}},parches:{3:{t:"2 packs de parches"}}};
+const GIFTS={uro:{2:{t:"1 pack de 30 parches"},3:{t:"1 frasco de DEOS",id:"deos"}},deos:{2:{t:"1 frasco de DEOS",id:"deos",q:1,td:"gift-deos"},3:{t:"1 frasco de DEOS + 1 pack de parches GLP-1",id:"deos",q:1,id2:"parches",td:"gift-deos",td2:"gift-parches"}},crema:{2:{t:"1 pack de 30 parches",q:1,td:"gift-parches-c"},3:{t:"1 frasco de DEOS",id:"deos",q:1,td:"gift-deos-c"}},parches:{3:{t:"2 packs de parches",q:2,td:"gift-parches-p"}}};
 const giftTot=(id,n)=>{ const g=giftOf(id,n); return g&&g.id===id?n+(g.q||1):0; };
 const giftUn=id=>id==="deos"?"frascos":"unidades";
 const giftOf=(id,n)=>{ const g=GIFTS[id]&&GIFTS[id][n]; if(!g) return null; if(g.id&&!byId[g.id]){ const f=GIFTS[id][2]; return f&&!f.id?f:null; } return g; };
